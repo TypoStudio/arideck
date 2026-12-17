@@ -59,7 +59,12 @@ download() { # url file
   if have curl; then
     curl -fsSL --proto '=https' --tlsv1.2 --retry 3 -o "$2" "$1"
   elif have wget; then
-    wget -q --https-only -O "$2" "$1"
+    # BusyBox wget (Alpine) has no --https-only; the SHA-256 check guards the files either way.
+    if wget --help 2>&1 | grep -q -- --https-only; then
+      wget -q --https-only -O "$2" "$1"
+    else
+      wget -q -O "$2" "$1"
+    fi
   else
     fail "needs curl or wget"
   fi

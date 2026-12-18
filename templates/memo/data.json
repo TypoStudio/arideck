@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "collections": {
+    "notes": {
+      "fields": {
+        "title": { "type": "string" },
+        "body": { "type": "string" },
+        "pinned": { "type": "boolean" }
+      }
+    }
+  }
+}

@@ -43,6 +43,10 @@ sudo -u ari-deck ari-deck-host devices <서비스> approve <기기>
 
 설정 틀은 `ari-deck-host sample-config` 로 볼 수 있습니다. 지우기: `sudo apt remove ari-deck-host`(또는 `dnf remove`). 설정과 `/var/lib/ari-deck` 는 남습니다.
 
+## 템플릿
+
+[`templates/`](templates) 에 아리덱에서 바로 열어 쓰고 고쳐 쓸 수 있는 아리앱이 있습니다. 첫 템플릿은 아리베이스의 메모를 옮긴 [`memo`](templates/memo) 입니다. 아리덱 앱 목록의 **폴더에서 앱 추가**로 그 폴더를 고르면 됩니다. 템플릿은 Apache License 2.0 입니다.
+
 ---
 
 ## English
@@ -68,4 +72,8 @@ sudo systemctl enable --now ari-deck-host
 sudo -u ari-deck ari-deck-host invite <service>
 ```
 
-© 2026 TypoStudio. Ari Deck and `ari-deck-host` are not open source.
+### Templates
+
+[`templates/`](templates) holds Ari apps to open in Ari Deck and change into your own — first, [`memo`](templates/memo), the Ari Base notes app as an Ari app. Choose its folder with **Add an app from a folder** in Ari Deck's app list. The templates are under the Apache License 2.0.
+
+© 2026 TypoStudio. Ari Deck and `ari-deck-host` are not open source; the templates are Apache-2.0.

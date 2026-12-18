@@ -1,0 +1,453 @@
+{
+  "screen": "home",
+  "title": {
+    "@path": "/strings/appTitle"
+  },
+  "state": {
+    "query": "",
+    "selected": ""
+  },
+  "views": {
+    "notes": {
+      "from": "/store/notes",
+      "search": {
+        "text": {
+          "@path": "/state/query"
+        },
+        "fields": [
+          "title",
+          "body"
+        ]
+      },
+      "sort": [
+        {
+          "field": "pinned",
+          "order": "desc"
+        },
+        {
+          "field": "updated_at",
+          "order": "desc"
+        }
+      ]
+    }
+  },
+  "components": [
+    {
+      "id": "root",
+      "component": "AppShell",
+      "layout": "sidebar",
+      "title": {
+        "@path": "/strings/appTitle"
+      },
+      "icon": "note",
+      "toolbar": [
+        "search",
+        "import",
+        "new"
+      ],
+      "content": "split"
+    },
+    {
+      "id": "search",
+      "component": "SearchField",
+      "value": {
+        "@path": "/state/query"
+      },
+      "placeholder": {
+        "@path": "/strings/searchPlaceholder"
+      }
+    },
+    {
+      "id": "import",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "import_icon",
+      "@accessibility": {
+        "label": {
+          "@path": "/strings/import"
+        }
+      },
+      "action": {
+        "functionCall": {
+          "@call": "storeImport",
+          "args": {
+            "in": "notes",
+            "name": "title",
+            "text": "body",
+            "value": {
+              "pinned": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "import_icon",
+      "component": "Icon",
+      "name": "import"
+    },
+    {
+      "id": "new",
+      "component": "Button",
+      "label": {
+        "@path": "/strings/newNote"
+      },
+      "icon": "add",
+      "variant": "primary",
+      "shortcut": "mod+n",
+      "action": [
+        {
+          "functionCall": {
+            "@call": "set",
+            "args": {
+              "path": "/state/query",
+              "value": ""
+            }
+          }
+        },
+        {
+          "functionCall": {
+            "@call": "storePut",
+            "args": {
+              "in": "notes",
+              "value": {
+                "title": "",
+                "body": "",
+                "pinned": false
+              },
+              "into": "/state/selected"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "split",
+      "component": "MasterDetail",
+      "selected": {
+        "@path": "/state/selected"
+      },
+      "list": "list",
+      "detail": "editor",
+      "placeholder": "pick"
+    },
+    {
+      "id": "list",
+      "component": "RecordList",
+      "variant": "cards",
+      "selected": {
+        "@path": "/state/selected"
+      },
+      "rows": {
+        "componentId": "row",
+        "path": "/views/notes"
+      },
+      "empty": "none",
+      "noMatches": "nomatch"
+    },
+    {
+      "id": "row",
+      "component": "ListRow",
+      "title": {
+        "@call": "firstOf",
+        "args": {
+          "values": [
+            {
+              "@path": "title"
+            },
+            {
+              "@path": "/strings/untitled"
+            }
+          ]
+        }
+      },
+      "subtitle": {
+        "@call": "excerpt",
+        "args": {
+          "value": {
+            "@path": "body"
+          },
+          "length": 120
+        }
+      },
+      "meta": {
+        "@call": "relativeDate",
+        "args": {
+          "value": {
+            "@path": "updated_at"
+          },
+          "style": "clock"
+        }
+      },
+      "highlight": {
+        "@path": "/state/query"
+      },
+      "indicators": [
+        {
+          "icon": "pinned",
+          "when": {
+            "@path": "pinned"
+          },
+          "label": {
+            "@path": "/strings/pinned"
+          }
+        }
+      ]
+    },
+    {
+      "id": "editor",
+      "component": "TextEditor",
+      "format": "markdown",
+      "editing": "rich",
+      "title": {
+        "@edit": {
+          "in": "notes",
+          "id": {
+            "@path": "/state/selected"
+          },
+          "field": "title"
+        }
+      },
+      "value": {
+        "@edit": {
+          "in": "notes",
+          "id": {
+            "@path": "/state/selected"
+          },
+          "field": "body"
+        }
+      },
+      "titlePlaceholder": {
+        "@path": "/strings/titlePlaceholder"
+      },
+      "placeholder": {
+        "@path": "/strings/bodyPlaceholder"
+      },
+      "meta": {
+        "@call": "formatDate",
+        "args": {
+          "value": {
+            "@call": "record",
+            "args": {
+              "in": "notes",
+              "id": {
+                "@path": "/state/selected"
+              },
+              "field": "created_at"
+            }
+          },
+          "format": {
+            "@path": "/strings/created"
+          }
+        }
+      },
+      "tools": [
+        "dpin",
+        "dunpin",
+        "ddelete"
+      ],
+      "size": true,
+      "lineAsk": true,
+      "center": "dask"
+    },
+    {
+      "id": "dask",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "dask_icon",
+      "@accessibility": {
+        "label": {
+          "@path": "/strings/askAgent"
+        }
+      },
+      "action": {
+        "functionCall": {
+          "@call": "agentChat",
+          "args": {
+            "in": "notes",
+            "id": {
+              "@path": "/state/selected"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "dask_icon",
+      "component": "Icon",
+      "name": "bot"
+    },
+    {
+      "id": "dpin",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "dpin_icon",
+      "@accessibility": {
+        "label": {
+          "@path": "/strings/pin"
+        }
+      },
+      "action": {
+        "functionCall": {
+          "@call": "storePut",
+          "args": {
+            "in": "notes",
+            "id": {
+              "@path": "/state/selected"
+            },
+            "value": {
+              "pinned": true
+            },
+            "merge": true
+          }
+        }
+      },
+      "visible": {
+        "@call": "not",
+        "args": {
+          "value": {
+            "@call": "record",
+            "args": {
+              "in": "notes",
+              "id": {
+                "@path": "/state/selected"
+              },
+              "field": "pinned"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "dunpin",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "dunpin_icon",
+      "visible": {
+        "@call": "record",
+        "args": {
+          "in": "notes",
+          "id": {
+            "@path": "/state/selected"
+          },
+          "field": "pinned"
+        }
+      },
+      "@accessibility": {
+        "label": {
+          "@path": "/strings/unpin"
+        }
+      },
+      "action": {
+        "functionCall": {
+          "@call": "storePut",
+          "args": {
+            "in": "notes",
+            "id": {
+              "@path": "/state/selected"
+            },
+            "value": {
+              "pinned": false
+            },
+            "merge": true
+          }
+        }
+      }
+    },
+    {
+      "id": "dpin_icon",
+      "component": "Icon",
+      "name": "pin"
+    },
+    {
+      "id": "dunpin_icon",
+      "component": "Icon",
+      "name": "pinned"
+    },
+    {
+      "id": "ddelete",
+      "component": "Button",
+      "variant": "borderless",
+      "tone": "danger",
+      "child": "ddelete_icon",
+      "shortcut": "mod+backspace",
+      "@accessibility": {
+        "label": {
+          "@path": "/strings/delete"
+        }
+      },
+      "action": [
+        {
+          "functionCall": {
+            "@call": "confirm",
+            "args": {
+              "title": {
+                "@path": "/strings/deleteTitle"
+              },
+              "message": {
+                "@path": "/strings/deleteMessage"
+              },
+              "confirmLabel": {
+                "@path": "/strings/delete"
+              },
+              "tone": "danger"
+            }
+          }
+        },
+        {
+          "functionCall": {
+            "@call": "storeDelete",
+            "args": {
+              "in": "notes",
+              "id": {
+                "@path": "/state/selected"
+              },
+              "undo": true,
+              "message": {
+                "@path": "/strings/deleted"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "ddelete_icon",
+      "component": "Icon",
+      "name": "delete"
+    },
+    {
+      "id": "pick",
+      "component": "EmptyState",
+      "icon": "note",
+      "title": {
+        "@path": "/strings/pickTitle"
+      },
+      "description": {
+        "@path": "/strings/pickText"
+      }
+    },
+    {
+      "id": "none",
+      "component": "EmptyState",
+      "icon": "note",
+      "title": {
+        "@path": "/strings/emptyTitle"
+      },
+      "description": {
+        "@path": "/strings/emptyText"
+      }
+    },
+    {
+      "id": "nomatch",
+      "component": "EmptyState",
+      "icon": "search",
+      "title": {
+        "@path": "/strings/noMatchTitle"
+      },
+      "description": {
+        "@path": "/strings/noMatchText"
+      }
+    }
+  ]
+}
